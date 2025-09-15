@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCT TOOLS HUB - আধুনিক অ্যাডমিন প্যানেল</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #10b981;
+            --dark-bg: #111827;
+            --dark-surface: #1f2937;
+            --dark-text: #f3f4f6;
+            --light-bg: #f8fafc;
+            --light-surface: #ffffff;
+            --light-text: #1e293b;
+            --gray: #64748b;
+            --danger: #ef4444;
+            --border-color-light: #e2e8f0;
+            --border-color-dark: #374151;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+            --bg-color: var(--light-bg);
+            --surface-color: var(--light-surface);
+            --text-color: var(--light-text);
+            --border-color: var(--border-color-light);
+            --sidebar-bg: var(--dark-bg);
+        }
+
+        body.dark-mode {
+            --bg-color: var(--dark-bg);
+            --surface-color: var(--dark-surface);
+            --text-color: var(--dark-text);
+            --border-color: var(--border-color-dark);
+            --sidebar-bg: var(--dark-surface);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            color: var(--dark-text);
+            position: fixed;
+            top: 0; left: 0; height: 100%;
+            padding: 20px;
+            transition: transform 0.3s ease-in-out, background-color 0.3s;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .sidebar-header h2 { color: var(--secondary); font-weight: 700; }
+        .sidebar-nav { flex-grow: 1; }
+        .sidebar-nav ul { list-style: none; }
+        .sidebar-nav li a {
+            display: flex; align-items: center; gap: 15px; padding: 14px;
+            color: var(--dark-text); text-decoration: none; border-radius: 8px;
+            margin-bottom: 8px; transition: background 0.2s, color 0.2s; font-weight: 500;
+        }
+        .sidebar-nav li a i { width: 20px; text-align: center; }
+        .sidebar-nav li a:hover { background: rgba(255, 255, 255, 0.05); }
+        .sidebar-nav li a.active { background: var(--primary); color: white; font-weight: 600; }
+        
+        .theme-switcher {
+            margin-top: auto; padding: 10px; background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+        }
+        .theme-switcher span { font-weight: 500; }
+        .theme-toggle-btn {
+            width: 50px; height: 26px; background-color: var(--dark-bg);
+            border-radius: 13px; padding: 3px; position: relative; transition: background-color 0.3s;
+        }
+        .theme-toggle-btn .toggler {
+            width: 20px; height: 20px; background: white; border-radius: 50%;
+            position: absolute; transition: transform 0.3s ease;
+        }
+        body.dark-mode .theme-toggle-btn .toggler { transform: translateX(24px); }
+
+        .main-container {
+            width: 100%; padding-left: 0;
+            transition: padding-left 0.3s ease-in-out, filter 0.3s;
+        }
+        .main-header {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 70px; background: var(--surface-color); box-shadow: var(--shadow-sm);
+            padding: 0 20px; position: sticky; top: 0; z-index: 999;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .menu-toggle { font-size: 1.5rem; cursor: pointer; color: var(--text-color); }
+        .main-header h1 { font-size: 1.5rem; font-weight: 600; }
+        
+        .main-content { padding: 30px; }
+        .content-panel { display: none; }
+        .content-panel.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--surface-color); border-radius: 16px;
+            box-shadow: var(--shadow-md); padding: 30px; margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .card-header {
+            border-bottom: 1px solid var(--border-color); padding-bottom: 15px;
+            margin-bottom: 25px; font-size: 1.5rem; font-weight: 600;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; }
+        .form-control {
+            width: 100%; padding: 12px 15px; border: 1px solid var(--border-color);
+            border-radius: 8px; font-size: 1rem; background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+        
+        .btn {
+            padding: 12px 25px; border: none; border-radius: 8px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; box-shadow: var(--shadow-sm); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+        .btn:disabled {
+            background: var(--gray); cursor: not-allowed;
+            transform: none; box-shadow: none; opacity: 0.7;
+        }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-secondary { background: var(--border-color); color: var(--text-color); }
+
+        .repeater-item {
+            border: 1px solid var(--border-color); border-radius: 12px;
+            margin-bottom: 15px; background-color: var(--bg-color);
+            transition: box-shadow 0.2s, border-color 0.3s, background-color 0.3s;
+            overflow: hidden;
+        }
+        .repeater-header {
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; padding: 15px 20px;
+        }
+        .repeater-title { font-weight: 600; color: var(--text-color); }
+        .repeater-actions { display: flex; align-items: center; gap: 10px; }
+        .repeater-actions .btn { padding: 6px 12px; }
+        .repeater-body {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.4s ease-in-out, padding 0.4s ease-in-out;
+            padding: 0 20px;
+        }
+        .repeater-item.open .repeater-body {
+            max-height: 800px; /* Increased height to accommodate new fields */
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .footer-save {
+            position: sticky; bottom: 0; background: rgba(255, 255, 255, 0.8);
+            padding: 20px 30px; box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px); text-align: right; z-index: 998;
+        }
+        body.dark-mode .footer-save { background: rgba(31, 41, 55, 0.8); }
+
+        #loadingSpinner {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.8); z-index: 10001;
+            display: none; align-items: center; justify-content: center;
+            flex-direction: column; gap: 15px;
+        }
+        body.dark-mode #loadingSpinner { background: rgba(17, 24, 39, 0.8); }
+        #loadingSpinner.active { display: flex; }
+        .spinner {
+            width: 50px; height: 50px; border: 5px solid rgba(79, 70, 229, 0.2);
+            border-radius: 50%; border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        .toast {
+            position: fixed; top: 20px; right: 20px; background-color: var(--dark-surface);
+            color: white; padding: 15px 25px; border-radius: 8px;
+            box-shadow: var(--shadow-lg); z-index: 10002; opacity: 0;
+            transform: translateY(-20px) scale(0.95); transition: all 0.3s ease-out;
+        }
+        .toast.show { opacity: 1; transform: translateY(0) scale(1); }
+        .toast.success { background: var(--secondary); color: white; }
+        .toast.error { background: var(--danger); }
+
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .overlay.active { display: block; }
+        }
+        @media (min-width: 992px) {
+            .menu-toggle { display: none; }
+            .main-container { padding-left: 260px; }
+            .main-header { display: none; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <div id="loadingSpinner"><div class="spinner"></div><p>অপেক্ষা করুন...</p></div>
+    <div class="toast" id="toast"></div>
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header"><h2>অ্যাডমিন প্যানেল</h2><p>BCT TOOLS HUB</p></div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="#panel-general" class="active"><i class="fas fa-sliders-h"></i> সাধারণ</a></li>
+                <li><a href="#panel-hero"><i class="fas fa-bullhorn"></i> হিরো সেকশন</a></li>
+                <li><a href="#panel-tools"><i class="fas fa-tools"></i> টুলস</a></li>
+                <li><a href="#panel-features"><i class="fas fa-star"></i> বৈশিষ্ট্য</a></li>
+                <li><a href="#panel-footer"><i class="fas fa-shoe-prints"></i> ফুটার</a></li>
+            </ul>
+        </nav>
+        <div class="theme-switcher" id="themeSwitcher"><i class="fas fa-moon"></i><span>ডার্ক মোড</span><div class="theme-toggle-btn"><div class="toggler"></div></div></div>
+    </aside>
+
+    <div class="main-container" id="mainContainer">
+        <header class="main-header"><i class="fas fa-bars menu-toggle" id="menuToggle"></i><h1 id="headerTitle">সাধারণ</h1></header>
+        
+        <main class="main-content">
+            <form id="contentForm">
+                 <div id="panel-general" class="content-panel active">
+                     <div class="card">
+                        <div class="card-header">লোগো এবং নেভিগেশন</div>
+                        <div class="form-group"><label for="logoName">লোগো টেক্সট</label><input type="text" id="logoName" class="form-control" data-path="logo.name"></div>
+                        <div class="form-group"><label for="logoAccent">লোগো অ্যাকসেন্ট টেক্সট</label><input type="text" id="logoAccent" class="form-control" data-path="logo.accent"></div>
+                        <h4>নেভিগেশন লিংক</h4>
+                        <div class="form-group"><label for="navHome">হোম</label><input type="text" id="navHome" class="form-control" data-path="navigation.home"></div>
+                        <div class="form-group"><label for="navTools">টুলস</label><input type="text" id="navTools" class="form-control" data-path="navigation.tools"></div>
+                        <div class="form-group"><label for="navFeatures">বৈশিষ্ট্য</label><input type="text" id="navFeatures" class="form-control" data-path="navigation.features"></div>
+                        <div class="form-group"><label for="navAbout">আমাদের সম্পর্কে</label><input type="text" id="navAbout" class="form-control" data-path="navigation.about"></div>
+                        <div class="form-group"><label for="navContact">যোগাযোগ</label><input type="text" id="navContact" class="form-control" data-path="navigation.contact"></div>
+                    </div>
+                </div>
+                <div id="panel-hero" class="content-panel">
+                    <div class="card">
+                        <div class="card-header">হিরো সেকশন</div>
+                        <div class="form-group"><label for="heroBadge">ব্যাজ</label><input type="text" id="heroBadge" class="form-control" data-path="hero.badge"></div>
+                        <div class="form-group"><label for="heroTitle">শিরোনাম (HTML অনুমোদিত)</label><textarea id="heroTitle" class="form-control" rows="3" data-path="hero.title"></textarea></div>
+                        <div class="form-group"><label for="heroDescription">বর্ণনা</label><textarea id="heroDescription" class="form-control" rows="4" data-path="hero.description"></textarea></div>
+                        <div class="form-group"><label for="heroPrimaryButton">প্রাইমারি বাটন টেক্সট</label><input type="text" id="heroPrimaryButton" class="form-control" data-path="hero.primaryButton"></div>
+                        <div class="form-group"><label for="heroSecondaryButton">সেকেন্ডারি বাটন টেক্সট</label><input type="text" id="heroSecondaryButton" class="form-control" data-path="hero.secondaryButton"></div>
+                        <div class="form-group"><label for="heroImage">ছবির URL</label><input type="text" id="heroImage" class="form-control" data-path="hero.image"></div>
+                    </div>
+                </div>
+
+                <div id="panel-tools" class="content-panel">
+                     <div class="card">
+                        <div class="card-header">টুলস সেকশন</div>
+                        <div class="form-group"><label for="toolsBadge">ব্যাজ</label><input type="text" id="toolsBadge" class="form-control" data-path="tools.badge"></div>
+                        <div class="form-group"><label for="toolsTitle">শিরোনাম</label><input type="text" id="toolsTitle" class="form-control" data-path="tools.title"></div>
+                        <div class="form-group"><label for="toolsDescription">বর্ণনা</label><textarea id="toolsDescription" class="form-control" rows="3" data-path="tools.description"></textarea></div>
+                        <h4 style="margin-top: 20px; margin-bottom: 15px;">টুলস লিস্ট</h4>
+                        <div id="toolsRepeater"></div>
+                        <button type="button" class="btn btn-secondary" onclick="addTool()"><i class="fas fa-plus"></i> নতুন টুল যোগ করুন</button>
+                    </div>
+                </div>
+
+                <div id="panel-features" class="content-panel">
+                    <div class="card">
+                        <div class="card-header">বৈশিষ্ট্য সেকশন</div>
+                        <div class="form-group"><label for="featuresBadge">ব্যাজ</label><input type="text" id="featuresBadge" class="form-control" data-path="features.badge"></div>
+                        <div class="form-group"><label for="featuresTitle">শিরোনাম</label><input type="text" id="featuresTitle" class="form-control" data-path="features.title"></div>
+                        <div class="form-group"><label for="featuresDescription">বর্ণনা</label><textarea id="featuresDescription" class="form-control" rows="3" data-path="features.description"></textarea></div>
+                        <h4 style="margin-top: 20px; margin-bottom: 15px;">বৈশিষ্ট্য লিস্ট</h4>
+                        <div id="featuresRepeater"></div>
+                        <button type="button" class="btn btn-secondary" onclick="addFeature()"><i class="fas fa-plus"></i> নতুন বৈশিষ্ট্য যোগ করুন</button>
+                    </div>
+                </div>
+
+                <div id="panel-footer" class="content-panel">
+                    <div class="card">
+                        <div class="card-header">ফুটার</div>
+                        <div class="form-group"><label for="footerDescription">বর্ণনা</label><textarea id="footerDescription" class="form-control" rows="3" data-path="footer.description"></textarea></div>
+                        <div class="form-group"><label for="footerLinksTitle">দরকারি লিংকের শিরোনাম</label><input type="text" id="footerLinksTitle" class="form-control" data-path="footer.linksTitle"></div>
+                        <div class="form-group"><label for="footerToolsTitle">জনপ্রিয় টুলসের শিরোনাম</label><input type="text" id="footerToolsTitle" class="form-control" data-path="footer.toolsTitle"></div>
+                        <div class="form-group"><label for="footerContactTitle">যোগাযোগের শিরোনাম</label><input type="text" id="footerContactTitle" class="form-control" data-path="footer.contactTitle"></div>
+                        <div class="form-group"><label for="footerCopyright">কপিরাইট টেক্সট</label><input type="text" id="footerCopyright" class="form-control" data-path="footer.copyright"></div>
+                        <h4>সোশ্যাল মিডিয়া লিংক</h4>
+                        <div class="form-group"><label for="socialFacebook">ফেসবুক URL</label><input type="text" class="form-control" id="socialFacebook" data-path="footer.social.facebook"></div>
+                        <div class="form-group"><label for="socialTwitter">টুইটার URL</label><input type="text" class="form-control" id="socialTwitter" data-path="footer.social.twitter"></div>
+                        <div class="form-group"><label for="socialLinkedin">লিঙ্কডইন URL</label><input type="text" class="form-control" id="socialLinkedin" data-path="footer.social.linkedin"></div>
+                        <div class="form-group"><label for="socialGithub">গিটহাব URL</label><input type="text" class="form-control" id="socialGithub" data-path="footer.social.github"></div>
+                    </div>
+                </div>
+
+            </form>
+        </main>
+        <div class="footer-save">
+            <button id="saveButton" class="btn btn-primary btn-lg" onclick="saveContent()" disabled>
+                <i class="fas fa-save"></i> পরিবর্তন সেভ করুন
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const binId = '68c54cd7d0ea881f407c82d1'; // <-- এখানে আপনার Bin ID বসান
+        const masterKey = '$2a$10$qqBiRyMLdn5oC0FoyEUSbeMqrUXicAJg9ZnC3qFqBQ4FjzvM9iVw6'; // <-- এখানে আপনার Master Key বসান
+        const apiUrl = `https://api.jsonbin.io/v3/b/${binId}`;
+        
+        // --- DOM Elements ---
+        const loadingSpinner = document.getElementById('loadingSpinner'),
+              sidebar = document.getElementById('sidebar'),
+              menuToggle = document.getElementById('menuToggle'),
+              overlay = document.getElementById('overlay'),
+              navLinks = document.querySelectorAll('.sidebar-nav a'),
+              contentPanels = document.querySelectorAll('.content-panel'),
+              headerTitle = document.getElementById('headerTitle'),
+              form = document.getElementById('contentForm'),
+              saveButton = document.getElementById('saveButton'),
+              themeSwitcher = document.getElementById('themeSwitcher'),
+              body = document.body;
+
+        let isFormDirty = false;
+
+        // --- API Functions ---
+        async function loadContent() {
+            setLoading(true, 'ডেটা লোড হচ্ছে...');
+            try {
+                const response = await fetch(`${apiUrl}/latest`, { headers: { 'X-Master-Key': masterKey, 'X-Bin-Meta': 'false' } });
+                if (!response.ok) throw new Error(`Network response error: ${response.statusText}`);
+                const data = await response.json();
+                populateForm(data);
+                showToast('ডেটা সফলভাবে লোড হয়েছে', 'success');
+                isFormDirty = false;
+                updateSaveButtonState();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showToast('ডেটা লোড করতে ত্রুটি হয়েছে!', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function saveContent() {
+            setLoading(true, 'ডেটা সেভ করা হচ্ছে...');
+            const newData = buildDataObject();
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-Master-Key': masterKey },
+                    body: JSON.stringify(newData),
+                });
+                if (!response.ok) throw new Error('Failed to save data');
+                showToast('পরিবর্তন সফলভাবে সেভ হয়েছে', 'success');
+                isFormDirty = false;
+                updateSaveButtonState();
+            } catch (error) {
+                console.error('Error saving data:', error);
+                showToast('ডেটা সেভ করতে ত্রুটি হয়েছে!', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+        
+        // --- Form & Data Handling ---
+        function populateForm(data) {
+            document.querySelectorAll('[data-path]').forEach(input => {
+                const value = getObjectValueByPath(data, input.dataset.path);
+                if (value !== undefined) input.value = value;
+            });
+            document.getElementById('toolsRepeater').innerHTML = '';
+            if (data.tools && data.tools.items) {
+                data.tools.items.forEach(tool => addTool(tool, false));
+            }
+            document.getElementById('featuresRepeater').innerHTML = '';
+            if (data.features && data.features.items) {
+                data.features.items.forEach(feature => addFeature(feature, false));
+            }
+        }
+
+        function buildDataObject() {
+            const data = {};
+            document.querySelectorAll('[data-path]').forEach(input => {
+                setObjectValueByPath(data, input.dataset.path, input.value);
+            });
+            // START: UPDATED CODE
+            data.tools.items = Array.from(document.querySelectorAll('#toolsRepeater .repeater-item')).map(item => ({
+                icon: item.querySelector('[data-subpath="icon"]').value,
+                title: item.querySelector('[data-subpath="title"]').value,
+                description: item.querySelector('[data-subpath="description"]').value,
+                link: item.querySelector('[data-subpath="link"]').value,
+                buttonText: item.querySelector('[data-subpath="buttonText"]').value,
+                category: item.querySelector('[data-subpath="category"]').value,
+                tags: item.querySelector('[data-subpath="tags"]').value,
+            }));
+            // END: UPDATED CODE
+            data.features.items = Array.from(document.querySelectorAll('#featuresRepeater .repeater-item')).map(item => ({
+                icon: item.querySelector('[data-subpath="icon"]').value,
+                title: item.querySelector('[data-subpath="title"]').value,
+                description: item.querySelector('[data-subpath="description"]').value,
+            }));
+            return data;
+        }
+
+        // --- Repeater Item UI ---
+        function toggleRepeaterItem(header) {
+            const item = header.closest('.repeater-item');
+            const icon = header.querySelector('.btn-edit i');
+            item.classList.toggle('open');
+            icon.className = item.classList.contains('open') ? 'fas fa-chevron-up' : 'fas fa-pencil-alt';
+        }
+
+        function addTool(tool = {}, isNew = true) {
+            const container = document.getElementById('toolsRepeater');
+            const item = document.createElement('div');
+            item.className = 'repeater-item';
+            
+            // START: UPDATED CODE
+            item.innerHTML = `
+                <div class="repeater-header" onclick="toggleRepeaterItem(this)">
+                    <span class="repeater-title">${tool.title || 'নতুন টুল'}</span>
+                    <div class="repeater-actions">
+                        <button type="button" class="btn btn-secondary btn-edit"><i class="fas fa-pencil-alt"></i></button>
+                        <button type="button" class="btn btn-danger" onclick="this.closest('.repeater-item').remove(); markFormAsDirty();"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="repeater-body">
+                    <div class="form-group"><label>আইকন (Font Awesome Class বা Image URL)</label><input type="text" class="form-control" value="${tool.icon || 'fas fa-cogs'}" data-subpath="icon"></div>
+                    <div class="form-group"><label>শিরোনাম</label><input type="text" class="form-control" value="${tool.title || ''}" data-subpath="title" oninput="this.closest('.repeater-item').querySelector('.repeater-title').textContent = this.value || 'নতুন টুল'"></div>
+                    <div class="form-group"><label>বর্ণনা</label><textarea class="form-control" rows="2" data-subpath="description">${tool.description || ''}</textarea></div>
+                    <div class="form-group"><label>লিংক</label><input type="text" class="form-control" value="${tool.link || '#'}" data-subpath="link"></div>
+                    <div class="form-group"><label>বাটন টেক্সট</label><input type="text" class="form-control" value="${tool.buttonText || 'ব্যবহার করুন'}" data-subpath="buttonText"></div>
+                    <div class="form-group"><label>ক্যাটাগরি</label><input type="text" class="form-control" value="${tool.category || ''}" data-subpath="category" placeholder="যেমন: Image Tools"></div>
+                    <div class="form-group"><label>ট্যাগ (কমা দিয়ে আলাদা করুন)</label><input type="text" class="form-control" value="${tool.tags || ''}" data-subpath="tags" placeholder="যেমন: bg remove, photo, edit"></div>
+                </div>
+            `;
+            // END: UPDATED CODE
+            container.appendChild(item);
+            if (isNew) {
+                item.classList.add('open');
+                item.querySelector('.btn-edit i').className = 'fas fa-chevron-up';
+                markFormAsDirty();
+            }
+        }
+
+        function addFeature(feature = {}, isNew = true) {
+            const container = document.getElementById('featuresRepeater');
+            const item = document.createElement('div');
+            item.className = 'repeater-item';
+
+            item.innerHTML = `
+                <div class="repeater-header" onclick="toggleRepeaterItem(this)">
+                    <span class="repeater-title">${feature.title || 'নতুন বৈশিষ্ট্য'}</span>
+                    <div class="repeater-actions">
+                        <button type="button" class="btn btn-secondary btn-edit"><i class="fas fa-pencil-alt"></i></button>
+                        <button type="button" class="btn btn-danger" onclick="this.closest('.repeater-item').remove(); markFormAsDirty();"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="repeater-body">
+                    <div class="form-group"><label>আইকন (Font Awesome Class)</label><input type="text" class="form-control" value="${feature.icon || 'fas fa-star'}" data-subpath="icon"></div>
+                    <div class="form-group"><label>শিরোনাম</label><input type="text" class="form-control" value="${feature.title || ''}" data-subpath="title" oninput="this.closest('.repeater-item').querySelector('.repeater-title').textContent = this.value || 'নতুন বৈশিষ্ট্য'"></div>
+                    <div class="form-group"><label>বর্ণনা</label><textarea class="form-control" rows="2" data-subpath="description">${feature.description || ''}</textarea></div>
+                </div>
+            `;
+            container.appendChild(item);
+             if (isNew) {
+                item.classList.add('open');
+                item.querySelector('.btn-edit i').className = 'fas fa-chevron-up';
+                markFormAsDirty();
+            }
+        }
+        
+        // --- Smart Save Button Logic ---
+        function markFormAsDirty() {
+            if (!isFormDirty) {
+                isFormDirty = true;
+                updateSaveButtonState();
+            }
+        }
+        function updateSaveButtonState() { saveButton.disabled = !isFormDirty; }
+
+        // --- UI & Utility Functions ---
+        function setLoading(isLoading, message = 'অপেক্ষা করুন...') {
+            loadingSpinner.querySelector('p').textContent = message;
+            isLoading ? loadingSpinner.classList.add('active') : loadingSpinner.classList.remove('active');
+        }
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+            setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+        function getObjectValueByPath(obj, path) { return path.split('.').reduce((acc, part) => acc && acc[part], obj); }
+        function setObjectValueByPath(obj, path, value) {
+            const keys = path.split('.');
+            keys.reduce((acc, key, index) => {
+                if (index === keys.length - 1) acc[key] = value;
+                else acc[key] = acc[key] || {};
+                return acc[key];
+            }, obj);
+        }
+
+        // --- Event Listeners & Initialization ---
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+        }
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        });
+        overlay.addEventListener('click', closeSidebar);
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href');
+                navLinks.forEach(l => l.classList.remove('active'));
+                contentPanels.forEach(p => p.classList.remove('active'));
+                link.classList.add('active');
+                document.querySelector(targetId).classList.add('active');
+                headerTitle.textContent = link.textContent.trim();
+                if (window.innerWidth < 992) closeSidebar();
+            });
+        });
+
+        form.addEventListener('input', markFormAsDirty);
+
+        themeSwitcher.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            const isDarkMode = body.classList.contains('dark-mode');
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+            updateThemeUI(isDarkMode);
+        });
+        
+        function updateThemeUI(isDarkMode) {
+            const icon = themeSwitcher.querySelector('i');
+            const text = themeSwitcher.querySelector('span');
+            if(isDarkMode) {
+                icon.className = 'fas fa-sun'; text.textContent = 'লাইট মোড';
+            } else {
+                icon.className = 'fas fa-moon'; text.textContent = 'ডার্ক মোড';
+            }
+        }
+
+        function applyInitialTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const isDarkMode = savedTheme === 'dark';
+            if (!isDarkMode) body.classList.remove('dark-mode');
+            else body.classList.add('dark-mode');
+            updateThemeUI(isDarkMode);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyInitialTheme();
+            loadContent();
+        });
+    </script>
+</body>
+</html>
